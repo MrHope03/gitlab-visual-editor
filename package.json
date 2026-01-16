@@ -14,10 +14,19 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
-    "commands": [
+    "customEditors": [
       {
-        "command": "gitlab-viz.helloWorld",
-        "title": "Hello World"
+        "viewType": "gitlab-viz.visualeditor",
+        "displayName": "Gitlab Visual Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          }
+        ],
+        "priority": "option"
       }
     ]
   },
