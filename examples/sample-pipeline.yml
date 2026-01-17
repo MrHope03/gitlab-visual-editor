@@ -1,0 +1,43 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  DOCKER_IMAGE: "my-app:latest"
+
+build_job:
+  stage: build
+  script:
+    - echo "Building the application"
+    - docker build -t $DOCKER_IMAGE .
+  artifacts:
+    paths:
+      - dist/ dsafdsf
+
+test_job:
+  stage: test
+  script:
+    - echo "Running tests"
+    - npm test
+  dependencies:
+    - build_job
+
+lint_job:
+  stage: test
+  script:
+    - echo "Running linter"
+    - npm run lint
+  needs:
+    - build_job
+
+deploy_job:
+  stage: deploy
+  script:
+    - echo "Deploying to production"
+    - docker push $DOCKER_IMAGE
+  needs:
+    - test_job
+    - lint_job
+  only:
+    - main

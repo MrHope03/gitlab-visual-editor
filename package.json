@@ -13,6 +13,9 @@
     "onCustomEditor:gitlab-viz.visualizer"
   ],
   "main": "./out/extension.js",
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
   "contributes": {
     "customEditors": [
       {
@@ -42,6 +45,7 @@
     "@types/vscode": "^1.108.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
+    "@types/js-yaml": "^4.0.5",
     "typescript-eslint": "^8.52.0",
     "eslint": "^9.39.2",
     "typescript": "^5.9.3",
