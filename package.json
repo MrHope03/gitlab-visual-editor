@@ -10,28 +10,30 @@
     "Other"
   ],
   "activationEvents": [
-    "onCustomEditor:gitlab-viz.visualizer"
+    "onCommand:gitlab-viz.togglePreviewToSide",
+    "onLanguage:yaml"
   ],
   "main": "./out/extension.js",
   "dependencies": {
     "js-yaml": "^4.1.0"
   },
   "contributes": {
-    "customEditors": [
+    "commands": [
       {
-        "viewType": "gitlab-viz.visualeditor",
-        "displayName": "Gitlab Visual Editor",
-        "selector": [
-          {
-            "filenamePattern": "*.yaml"
-          },
-          {
-            "filenamePattern": "*.yml"
-          }
-        ],
-        "priority": "option"
+        "command": "gitlab-viz.togglePreviewToSide",
+        "title": "GitLab Viz: Toggle Diagram Preview",
+        "icon": "$(open-preview)"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "gitlab-viz.togglePreviewToSide",
+          "when": "editorLangId == yaml",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

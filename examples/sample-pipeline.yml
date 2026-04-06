@@ -5,39 +5,128 @@ stages:
 
 variables:
   DOCKER_IMAGE: "my-app:latest"
+  env: "dev"
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_MESSAGE =~ /skip-ci/
+      when: never
+    - when: always
 
 build_job:
   stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - docker info
   script:
     - echo "Building the application"
     - docker build -t $DOCKER_IMAGE .
+  after_script:
+    - echo "Build completed"
   artifacts:
     paths:
-      - dist/ dsafdsf
+      - dist/
+      - build/
+    expire_in: 1 week
+  cache:
+    key: build-cache
+    paths:
+      - node_modules/
+      - .cache/
+    policy: pull-push
+  tags:
+    - docker
+  timeout: 30 minutes
+  interruptible: true
+  rules:
+    - if: env == "dev"
+      when: always
 
 test_job:
   stage: test
+  image: node:18
   script:
     - echo "Running tests"
+    - npm install
     - npm test
-  dependencies:
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+    paths:
+      - coverage/
+    expire_in: 1 week
+  cache:
+    key: test-cache
+    paths:
+      - node_modules/
+    policy: pull
+  needs:
     - build_job
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+      when: always
+    - when: manual
+  allow_failure: false
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
 
 lint_job:
   stage: test
+  image: node:18
   script:
     - echo "Running linter"
     - npm run lint
+  cache:
+    key: lint-cache
+    paths:
+      - node_modules/
   needs:
     - build_job
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - when: manual
+  allow_failure: true
 
 deploy_job:
   stage: deploy
   script:
     - echo "Deploying to production"
     - docker push $DOCKER_IMAGE
+  environment:
+    name: production
+    url: https://my-app.com
   needs:
     - test_job
     - lint_job
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
+    - when: manual
+  when: manual
+  dependencies:
+    - build_job
   only:
     - main
+
+child_pipeline_job:
+  stage: deploy
+  trigger:
+    include:
+      - local: child-pipeline.yml
+    strategy: depend
+  needs:
+    - deploy_job
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always

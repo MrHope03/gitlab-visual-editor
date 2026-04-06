@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
-import { GitlabPipelineEditorProvider } from './visual-editor';
+import { GitlabPipelinePreviewManager } from './pipeline-preview';
 
 export function activate(context: vscode.ExtensionContext) {
-	// Activate the GitlabPipelineEditor
-	context.subscriptions.push(GitlabPipelineEditorProvider.register(context));
+	context.subscriptions.push(new GitlabPipelinePreviewManager(context));
 }

@@ -1,0 +1,15 @@
+stages:
+  - integration
+  - release
+
+child_integration:
+  stage: integration
+  script:
+    - echo "Running child pipeline integration checks"
+    - npm run test:integration
+
+child_release_prep:
+  stage: release
+  script:
+    - echo "Preparing release assets in child pipeline"
+    - npm run build:docs
